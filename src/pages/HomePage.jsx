@@ -1,0 +1,38 @@
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, FileText, MapPin, MoveUpRight, UsersRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { conference, importantDates, previewItems, proposedTracks, placeholders } from '../config/conference'
+
+const participants = ['Researchers', 'Students', 'Academicians', 'Industry practitioners']
+
+export default function HomePage() {
+  return <div className="nc-home">
+    <section className="nc-hero">
+      <div className="nc-hero-copy"><div className="nc-hero-kicker"><span /> NATIONAL ACADEMIC CONFERENCE <span className="kicker-place">MATHURA Ã‚Â· INDIA</span></div>
+        <h1>Research moves<br />forward <em>together.</em></h1>
+        <p>A multidisciplinary forum for new ideas, shared questions, and meaningful exchange across academic and technical fields.</p>
+        <div className="nc-hero-actions"><Link className="nc-button nc-button-gold" to="/call-for-papers">Explore the call for papers <ArrowRight size={16} /></Link><Link className="nc-arrow-link" to="/about">Discover the conference <ArrowUpRight size={15} /></Link></div>
+      </div>
+      <div className="nc-hero-visual nc-hero-photos"><figure><img src="/campus-building.jpg" alt="BSA College of Engineering and Technology campus building"/><figcaption>Campus · Mathura</figcaption></figure><figure><img src="/campus-gate.jpg" alt="Entrance gate of BSA College of Engineering and Technology"/><figcaption>BSA College · Main entrance</figcaption></figure></div>
+      <div className="nc-hero-facts"><span><MapPin size={15} />{conference.city}, {conference.region}</span><span><CalendarDays size={15} />{conference.date}</span><span className="fact-label">HOSTED BY {conference.institution.toUpperCase()}</span></div>
+      <span className="nc-hero-side">BSA COLLEGE OF ENGINEERING & TECHNOLOGY</span>
+    </section>
+
+    <section className="nc-intro-band"><div className="nc-section-label">01 / THE GATHERING</div><div className="nc-intro-content"><h2>A national conversation across <em>disciplines.</em></h2><p>Hosted by {conference.institution}, this conference will bring researchers, students, academicians, and practitioners together in Mathura. Its final theme and program will be announced after official confirmation.</p><Link className="nc-inline-link" to="/about">About the conference <ArrowRight size={15}/></Link></div></section>
+
+    <section className="nc-home-purpose"><div><span className="nc-eyebrow">Why gather</span><h2>Better questions<br />begin with <em>exchange.</em></h2><p>Share emerging research, consider different approaches, and build connections across the academic community.</p></div><div className="purpose-points">{['Connect perspectives across fields', 'Give new research room to be heard', 'Create useful conversations between academia and practice'].map((item,i)=><div key={item}><span>0{i+1}</span><Check size={15}/><strong>{item}</strong></div>)}</div><div className="attend-line"><UsersRound size={17}/><span>For</span>{participants.map((name)=> <b key={name}>{name}</b>)}</div></section>
+
+    <section className="nc-home-tracks"><div className="nc-section-head"><div><span className="nc-eyebrow">Proposed research areas</span><h2>Many fields.<br /><em>One forum.</em></h2></div><Link className="nc-inline-link" to="/tracks">Explore all proposed tracks <ArrowRight size={15}/></Link></div><div className="home-track-list">{proposedTracks.slice(0,6).map((track,i)=><Link key={track} to="/tracks"><span>0{i+1}</span><strong>{track}</strong><small>PROPOSED</small><ArrowUpRight size={16}/></Link>)}</div><p className="nc-disclosure"><span/>These track categories are proposed and remain subject to organizer approval.</p></section>
+
+    <section className="nc-home-cfp"><div className="cfp-index">02 <span>Ã‚Â·</span> CALL FOR PAPERS</div><div><h2>Bring your research<br />to the <em>table.</em></h2><p>Submission rules, formatting guidance, and review procedures will be published when finalized. Prepare to share work across the proposed research areas.</p><div className="cfp-actions"><Link className="nc-button nc-button-gold author-guidelines-button" to="/call-for-papers">Author guidelines <ArrowRight size={15}/></Link><Link className="nc-arrow-link" to="/submit-paper"><FileText size={15}/> Submission portal</Link></div></div><div className="cfp-art" aria-hidden="true"><span className="cfp-art-ring"/><span className="cfp-art-line"/><span className="cfp-art-word">SUBMIT<br />IDEAS</span><MoveUpRight size={36}/></div></section>
+
+    <section className="nc-home-dates"><div className="nc-section-head"><div><span className="nc-eyebrow">Planning timeline</span><h2>Mark the <em>milestones.</em></h2></div><Link className="nc-inline-link" to="/important-dates">All important dates <ArrowRight size={15}/></Link></div><div className="home-date-grid">{importantDates.slice(0,3).map(([label,date],i)=><div key={label}><span>0{i+1} / MILESTONE</span><strong>{label}</strong><b>{date}</b></div>)}</div></section>
+
+    <section className="nc-home-people"><div className="nc-home-people-copy"><span className="nc-eyebrow">People & program</span><h2>Details will take<br />shape <em>here.</em></h2><p>Speaker invitations, committee appointments, and session planning are underway. Official profiles and program details will be published when confirmed.</p><Link className="nc-inline-link" to="/speakers">Meet the speakers <ArrowRight size={15}/></Link></div><div className="home-preview-stack"><Link to="/speakers"><span>01</span><div><small>SPEAKERS</small><strong>{placeholders.toBeAnnounced}</strong></div><ArrowUpRight size={17}/></Link><Link to="/committee"><span>02</span><div><small>ORGANIZING COMMITTEE</small><strong>{placeholders.toBeAnnounced}</strong></div><ArrowUpRight size={17}/></Link><Link to="/schedule"><span>03</span><div><small>PROGRAM PREVIEW</small><strong>DEMONSTRATION DATA</strong></div><ArrowUpRight size={17}/></Link></div></section>
+
+    <section className="nc-home-venue"><div className="venue-art" aria-hidden="true"><span className="venue-circle"/><span className="venue-pin"><MapPin size={22}/></span><small>MATHURA Ã‚Â· INDIA</small></div><div><span className="nc-eyebrow">The host institution</span><h2>Meet in <em>Mathura.</em></h2><p>{conference.institution}<br />{conference.address}</p><Link className="nc-inline-link" to="/contact">Venue and contact information <ArrowRight size={15}/></Link></div></section>
+
+    <section className="nc-countdown" aria-label="Conference countdown"><div><span className="nc-eyebrow">Save the date</span><h2>Countdown to the <em>conference.</em></h2><p>The official conference date has not been announced yet. The countdown will begin as soon as the date is confirmed.</p></div><div className="countdown-clock" aria-live="polite">{[['--','Days'],['--','Hours'],['--','Minutes'],['--','Seconds']].map(([value,label])=><div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></section>
+    <section className="nc-home-notice"><span className="notice-mark"><CalendarDays size={19}/></span><div><small>CONFERENCE UPDATE Ã‚Â· SAMPLE PREVIEW</small><strong>{previewItems.announcement}</strong></div><Link to="/announcements" aria-label="View announcements"><ArrowUpRight size={18}/></Link></section>
+    <section className="nc-final-cta"><div><span className="nc-eyebrow">Take part in the exchange</span><h2>Join the research <em>conversation.</em></h2></div><div><p>Registration dates, fees, and participation instructions will be announced after confirmation.</p><Link className="nc-button nc-button-gold" to="/registration">Registration information <ArrowRight size={15}/></Link></div></section>
+  </div>
+}

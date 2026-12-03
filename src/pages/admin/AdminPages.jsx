@@ -1,0 +1,78 @@
+import { useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Activity, ArrowRight, ArrowUpRight, BadgeIndianRupee, Bell, CheckCircle2, ChevronLeft, ChevronRight, FileText, Plus, Search, Settings2, UsersRound, X } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import StatusBadge from '../../components/ui/StatusBadge'
+import { adminRoutes } from '../../config/routes'
+import { mockActivity, mockAdminCollections, mockAdminStats } from '../../data/mockData'
+
+function AdminHeading({ eyebrow='OVERVIEW / DEMO', title, description, action }) { return <div className="admin-page-heading"><div><span className="nc-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div> }
+
+function DemoChart() {
+  const bars=[38,52,45,70,55,78,63,88,74,96,82,100]
+  return <div className="chart-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">ACTIVITY · DEMO DATA</span><h2>Registration activity</h2></div><select aria-label="Chart timeframe"><option>Last 12 weeks</option><option>Last 6 weeks</option></select></div><div className="chart"><div className="chart-y-labels"><span>200</span><span>150</span><span>100</span><span>50</span><span>0</span></div><div className="chart-plot"><div className="chart-gridlines"><i/><i/><i/><i/><i/></div><div className="chart-bars" role="img" aria-label="Demonstration bar chart showing sample registration activity over twelve weeks">{bars.map((height,i)=><span key={i} style={{height:`${height}%`}} title={`Week ${i+1}: demo index ${height}`}/>)}</div><div className="chart-x-labels"><span>W01</span><span>W03</span><span>W05</span><span>W07</span><span>W09</span><span>W12</span></div></div></div></div>
+}
+
+function AdminDashboard() {
+  const quick=[['Review registrations',adminRoutes.registrations,UsersRound],['Review submissions',adminRoutes.papers,FileText],['Manage announcements',adminRoutes.announcements,Bell],['Conference settings',adminRoutes.settings,Settings2]]
+  const metricIcons=[UsersRound,Activity,FileText,BadgeIndianRupee]
+  return <><AdminHeading title="Conference overview" description="A live-style operations dashboard populated with demonstration data." action={<span className="admin-demo-pill"><i/>MOCK STATISTICS</span>}/>
+    <div className="admin-metrics">{mockAdminStats.map(([label,value,note],i)=>{const Icon=metricIcons[i];return <article key={label}><div><span>{label}</span><Icon/></div><strong>{value}</strong><small>{note} · DEMO</small></article>})}</div>
+    <div className="admin-dashboard-grid"><DemoChart/><section className="admin-panel attention-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">REQUIRES ATTENTION</span><h2>Review queue</h2></div><span className="attention-count">08</span></div><div className="attention-row"><span className="attention-icon"><FileText size={16}/></span><div><strong>Submissions awaiting review</strong><small>DEMO DATA · 5 sample papers</small></div><ArrowRight size={15}/></div><div className="attention-row"><span className="attention-icon"><UsersRound size={16}/></span><div><strong>Registration review</strong><small>DEMO DATA · 3 sample records</small></div><ArrowRight size={15}/></div><Link className="admin-text-link" to={adminRoutes.registrations}>Open review queue <ArrowUpRight size={15}/></Link></section></div>
+    <div className="admin-dashboard-grid admin-lower-grid"><section className="admin-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">LATEST ENTRIES</span><h2>Recent registrations</h2></div><Link to={adminRoutes.registrations}>View all <ArrowRight size={14}/></Link></div><div className="recent-admin-list">{mockAdminCollections.registrations.slice(0,4).map(item=><div key={item.id}><span className="table-avatar">{item.name.split(' ').at(-1).charAt(0)}</span><div><strong>{item.name}</strong><small>{item.institution} · {item.id}</small></div><StatusBadge>{item.status}</StatusBadge></div>)}</div></section><section className="admin-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">WORKSPACE LOG</span><h2>Recent activity</h2></div><span className="admin-demo-label">DEMO</span></div><div className="activity-list">{mockActivity.map(([time,title,detail])=><div key={title}><time>{time}</time><span className="activity-dot"/><div><strong>{title}</strong><small>{detail}</small></div></div>)}</div></section></div>
+    <section className="admin-panel recent-submissions-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">RESEARCH REVIEW · DEMO</span><h2>Recent submissions</h2></div><Link to={adminRoutes.papers}>Open paper queue <ArrowRight size={14}/></Link></div><div className="recent-admin-list">{mockAdminCollections.papers.map(paper=><div key={paper.id}><span className="table-avatar"><FileText size={13}/></span><div><strong>{paper.title}</strong><small>{paper.author} · {paper.id} · {paper.track}</small></div><StatusBadge>{paper.status}</StatusBadge></div>)}</div></section>
+    <section className="admin-quick-actions"><div><span className="nc-eyebrow">SHORTCUTS</span><h2>Quick actions</h2></div>{quick.map(([label,to,Icon])=><Link key={to} to={to}><Icon size={17}/>{label}<ArrowUpRight size={14}/></Link>)}</section>
+  </>
+}
+
+const titles={participants:'Participants',registrations:'Registrations',papers:'Paper submissions',reviewers:'Reviewers',payments:'Payments',speakers:'Speakers',committee:'Committee',tracks:'Conference tracks',schedule:'Program schedule',announcements:'Announcements',downloads:'Downloads'}
+const descriptions={participants:'Browse and organize sample participant records.',registrations:'Review and update the demonstration registration queue.',papers:'Manage manuscript records and simulated review statuses.',reviewers:'Maintain a preview list of reviewer assignments.',payments:'Inspect simulated payment states. No financial transactions are connected.',speakers:'Manage placeholder speaker profiles for future announcements.',committee:'Maintain placeholder committee assignments.',tracks:'Review and edit proposed track categories.',schedule:'Organize demonstration sessions and times.',announcements:'Prepare sample notices for the public website.',downloads:'Maintain placeholder conference resources.'}
+const columns={participants:['id','name','institution','category','status'],registrations:['id','name','institution','category','status'],papers:['id','title','author','track','status'],reviewers:['id','name','expertise','status'],payments:['id','name','amount','status'],speakers:['id','name','role','status'],committee:['id','name','role','status'],tracks:['id','name','status'],schedule:['id','name','time','status'],announcements:['id','name','date','status'],downloads:['id','name','file','status']}
+
+function RecordDialog({ record, primaryField, onClose, onSave, onDelete }) {
+  const [name,setName]=useState(record?.[primaryField]||record?.name||record?.title||'')
+  const [status,setStatus]=useState(record?.status||'Draft')
+  const submit=(event)=>{event.preventDefault();onSave({...record,id:record?.id||`DEMO-${Date.now().toString().slice(-5)}`,[primaryField]:name,status})}
+  return <div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header><div><span className="nc-eyebrow">LOCAL DEMO EDITOR</span><h2 id="modal-title">{record?.id?'Edit record':'Add record'}</h2></div><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={19}/></button></header><form onSubmit={submit}><label>Display name / title<input required value={name} onChange={event=>setName(event.target.value)} placeholder="Enter a sample value"/></label><label>Status<select value={status} onChange={event=>setStatus(event.target.value)}>{['Draft','Pending','Under Review','Confirmed','Published','Placeholder','Proposed','Sample'].map(value=><option key={value}>{value}</option>)}</select></label><p>Changes remain in this browser session and are not saved to a server.</p><footer>{record?.id&&<button className="danger-button" type="button" onClick={()=>onDelete(record.id)}>Delete sample</button>}<span/><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="nc-button nc-button-navy" type="submit">Save preview</button></footer></form></section></div>
+}
+
+function AdminCollectionPage({ section }) {
+  const [rows,setRows]=useState(()=>[...(mockAdminCollections[section]||[])])
+  const [query,setQuery]=useState('')
+  const [filter,setFilter]=useState('All statuses')
+  const [page,setPage]=useState(1)
+  const [selected,setSelected]=useState(null)
+  const fields=columns[section]||['id','name','status']
+  const filtered=useMemo(()=>rows.filter(row=>Object.values(row).some(value=>String(value).toLowerCase().includes(query.toLowerCase()))&&(filter==='All statuses'||row.status===filter)),[rows,query,filter])
+  const pageSize=4, pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)), shown=filtered.slice((page-1)*pageSize,page*pageSize)
+  const statusOptions=['All statuses',...new Set(rows.map(row=>row.status).filter(Boolean))]
+  return <><AdminHeading eyebrow={`CONTENT / ${section.toUpperCase()} · DEMO`} title={titles[section]} description={descriptions[section]} action={<button className="nc-button nc-button-navy" type="button" onClick={()=>setSelected({})}><Plus size={15}/> Add record</button>}/>
+    <div className="admin-inline-demo"><span>DEMO DATA</span> All records are illustrative. Editing affects this view only and resets on refresh.</div>
+    <section className="admin-panel collection-panel"><div className="collection-toolbar"><label className="admin-search"><Search size={16}/><input value={query} onChange={event=>{setQuery(event.target.value);setPage(1)}} placeholder={`Search ${titles[section].toLowerCase()}...`} aria-label={`Search ${titles[section]}`}/></label><select value={filter} onChange={event=>{setFilter(event.target.value);setPage(1)}} aria-label="Filter by status">{statusOptions.map(item=><option key={item}>{item}</option>)}</select><button className="secondary-button" type="button" onClick={()=>setQuery('')}>Reset</button></div>
+      <div className="portal-table-wrap"><table className="admin-table"><thead><tr>{fields.map(key=><th key={key}>{key==='id'?'REFERENCE':key.toUpperCase()}</th>)}<th>ACTIONS</th></tr></thead><tbody>{shown.map((row,_index)=><tr key={row.id}><td className="admin-record-id">{row.id}</td>{fields.slice(1).map(key=><td key={key}>{key==='status'?<StatusBadge>{row[key]}</StatusBadge>:row[key]}</td>)}<td><button type="button" className="table-edit" onClick={()=>setSelected(row)}>Edit</button></td></tr>)}</tbody></table>{shown.length===0&&<div className="table-empty"><Search size={22}/><strong>No matching records</strong><span>Try a different search or filter.</span></div>}</div>
+      <div className="table-pagination"><span>Showing {filtered.length?((page-1)*pageSize+1):0}–{Math.min(page*pageSize,filtered.length)} of {filtered.length} DEMO RECORDS</span><div><button type="button" aria-label="Previous page" disabled={page<=1} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/></button><b>Page {page} of {pageCount}</b><button type="button" aria-label="Next page" disabled={page>=pageCount} onClick={()=>setPage(page+1)}><ChevronRight size={16}/></button></div></div>
+    </section>{selected&&<RecordDialog record={selected} primaryField={Object.keys(rows[0]||{name:''})[1]||'name'} onClose={()=>setSelected(null)} onSave={record=>{setRows(current=>selected.id?current.map(row=>row.id===record.id?{...row,...record}:row):[record,...current]);setSelected(null)}} onDelete={id=>{setRows(current=>current.filter(row=>row.id!==id));setSelected(null)}}/>}</>
+}
+
+function AdminSettings() {
+  const [saved,setSaved]=useState(false)
+  const [values,setValues]=useState({registration:false,submissions:false,maintenance:true})
+  return <><AdminHeading eyebrow="WORKSPACE / CONFIGURATION · DEMO" title="Settings" description="Preview organizer-facing configuration controls. These controls are not connected to a backend."/><div className="admin-settings-grid"><section className="admin-panel"><div className="admin-panel-heading"><div><span className="nc-eyebrow">PUBLIC WORKFLOWS</span><h2>Availability controls</h2></div><Settings2 size={19}/></div>{[['registration','Registration form'],['submissions','Paper submissions'],['maintenance','Show demo data notice']].map(([key,label])=><label className="settings-toggle" key={key}><span><strong>{label}</strong><small>{key==='maintenance'?'Keep visitors informed that this prototype is using mock content.':'Simulated availability control; does not affect a live service.'}</small></span><input type="checkbox" checked={values[key]} onChange={event=>setValues({...values,[key]:event.target.checked})}/></label>)}<button className="nc-button nc-button-navy" type="button" onClick={()=>setSaved(true)}>Save settings preview <ArrowRight size={14}/></button>{saved&&<p className="inline-success" role="status"><CheckCircle2 size={15}/>Settings saved in this local view only.</p>}</section><section className="admin-panel"><span className="nc-eyebrow">CONFERENCE DETAILS</span><h2>Official information</h2><p>Conference date, theme, contact details, fees, and committee information remain unconfirmed.</p><div className="admin-setting-value"><span>Conference date</span><strong>To Be Announced</strong></div><div className="admin-setting-value"><span>Theme</span><strong>To Be Announced</strong></div><div className="admin-setting-value"><span>Public API</span><strong>Not connected</strong></div></section></div></>
+}
+
+export function AdminLoginPage() {
+  const navigate=useNavigate()
+  const schema=z.object({email:z.string().email('Enter a valid email.'),password:z.string().min(8,'Use at least 8 characters.')})
+  const {register,handleSubmit,formState:{errors}}=useForm({resolver:zodResolver(schema)})
+  return <div className="admin-login-page"><Link to="/" className="auth-back"><ArrowRight className="back-arrow" size={14}/> Public conference website</Link><div className="admin-login-card"><span className="portal-brand-mark">B</span><span className="nc-eyebrow">ORGANIZER CONSOLE · DEMO</span><h1>Admin sign in</h1><p>Access the mock organizer workspace. Authentication is simulated.</p><form className="conference-form auth-form" onSubmit={handleSubmit(()=>navigate('/admin/dashboard'))} noValidate><label className="form-field">Email address<input type="email" placeholder="organizer@example.com" {...register('email')}/>{errors.email&&<small className="field-error">{errors.email.message}</small>}</label><label className="form-field">Password<input type="password" placeholder="Enter any 8+ characters" {...register('password')}/>{errors.password&&<small className="field-error">{errors.password.message}</small>}</label><button className="nc-button nc-button-navy" type="submit">Enter demo workspace <ArrowRight size={14}/></button></form><span className="admin-inline-demo"><strong>DEMO MODE</strong> No real admin account is required or created.</span></div></div>
+}
+
+export default function AdminRoutePage() {
+  const path=useLocation().pathname
+  if(path==='/admin/dashboard')return <AdminDashboard/>
+  if(path==='/admin/settings')return <AdminSettings/>
+  const section=path.split('/').at(-1)
+  return <AdminCollectionPage key={section} section={section}/>
+}

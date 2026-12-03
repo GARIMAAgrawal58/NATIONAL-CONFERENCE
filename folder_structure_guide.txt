@@ -1,0 +1,133 @@
+NATIONAL CONFERENCE FRONTEND — FOLDER STRUCTURE GUIDE
+====================================================
+
+This guide describes the current frontend-only project after organization. No backend implementation is included.
+
+PROJECT ROOT
+------------
+.
+|-- .vscode/
+|   `-- tasks.json                  VS Code task for starting the Vite development server.
+|-- public/                         Static files served from the site root without bundler imports.
+|   |-- campus-building.jpg         Campus photograph used by the homepage hero.
+|   |-- campus-gate.jpg             Campus gate photograph used in the homepage hero.
+|   |-- favicon.svg                 Browser tab icon.
+|   |-- icons.svg                   Existing SVG icon sprite.
+|   `-- logo-bsa.png                College logo.
+|-- src/                            React application source.
+|   |-- api/
+|   |   `-- axios.js                 Shared Axios instance; reads VITE_API_BASE_URL from Vite environment.
+|   |-- components/
+|   |   |-- forms/
+|   |   |   `-- ConferenceForms.jsx Reusable registration, submission, and contact forms.
+|   |   |-- home/                    Existing empty folder reserved for homepage-only components.
+|   |   `-- ui/
+|   |       |-- PageIntro.jsx        Reusable page title/introduction component.
+|   |       `-- StatusBadge.jsx      Reusable status label component.
+|   |-- config/
+|   |   |-- conference.js           Central conference details, dates, tracks, and placeholders.
+|   |   `-- routes.js               Route paths and navigation item definitions.
+|   |-- data/
+|   |   |-- mockData.js             Demo participant, paper, dashboard, and organizer records.
+|   |   `-- publicPages.js           Static content for public information pages.
+|   |-- layouts/
+|   |   |-- AdminLayout.jsx         Shared organizer/admin shell.
+|   |   |-- AuthorLayout.jsx        Shared author workspace shell.
+|   |   `-- PublicLayout.jsx        Public site header, navigation, footer, and page outlet.
+|   |-- pages/
+|   |   |-- admin/
+|   |   |   `-- AdminPages.jsx      Organizer login and admin page views.
+|   |   |-- author/
+|   |   |   `-- AuthorPages.jsx     Author dashboard and workspace views.
+|   |   |-- AuthPages.jsx           Sign-in, account creation, and password reset pages.
+|   |   |-- HomePage.jsx            Conference homepage.
+|   |   |-- PublicInfoPage.jsx      Shared rendering for public informational pages.
+|   |   `-- WorkflowPages.jsx       Registration, paper submission, payment, and contact pages.
+|   |-- routes/
+|   |   `-- AppRouter.jsx           Lazy-loaded route definitions, route metadata, and not-found view.
+|   |-- services/
+|   |   |-- authService.js          Authentication demo service; currently returns mock results.
+|   |   |-- paperService.js         Paper submission demo service; currently returns mock results.
+|   |   |-- paymentService.js       Payment demo service; currently simulates a result.
+|   |   `-- registrationService.js  Registration demo service; currently returns mock results.
+|   |-- styles/
+|   |   `-- application.css         Application component and page styles.
+|   |-- App.jsx                     Top-level app component; delegates route rendering to AppRouter.
+|   |-- index.css                   Global reset, Tailwind import, and base browser styles.
+|   `-- main.jsx                    Browser entry point: imports styles, mounts React, StrictMode, and BrowserRouter.
+|-- .env                            Local frontend environment values; ignored by Git.
+|-- .env.example                   Safe placeholder showing required frontend environment variable names.
+|-- .gitignore                     Ignores .env, dependency/build output, logs, and editor files.
+|-- .oxlintrc.json                 Oxlint configuration.
+|-- index.html                     Vite HTML shell and React root element.
+|-- package.json                    Dependencies and scripts (dev, build, lint, preview).
+|-- package-lock.json               Exact npm dependency versions.
+|-- vite.config.js                  Vite, React, and Tailwind plugin configuration.
+|-- README.md                       Project overview, routes, setup, and prototype boundaries.
+|-- MASTER_WEBSITE_PROMPT.txt       Original project brief/reference requirements.
+|-- folder_structure_guide.txt      This project-specific structure guide.
+|-- backend_api_requirements.txt    Frontend-facing endpoint contract grouped by role and feature.
+`-- pre-organization-backup-20261203-151823.zip
+                                   Reversible snapshot made before this refactor.
+
+Installed dependencies are in node_modules/ and generated production output is in dist/. Neither is application source; npm install recreates node_modules and npm run build recreates dist.
+
+IMPORTANT ENTRY FILES
+---------------------
+App.jsx is the React application component. It delegates to AppRouter, keeping the route table out of the entry/bootstrap code.
+
+main.jsx mounts App into the #root element from index.html. It wraps the app in React StrictMode and BrowserRouter, and imports global styles. Keep mounting and application-wide providers here; do not put page content here.
+
+AppRouter.jsx owns route definitions and lazy loading. It selects the public, author, and admin layouts, sets document titles, and supplies the not-found page. Preserve these route paths and lazy-loaded page imports when extending navigation.
+
+API AND ENVIRONMENT CONFIGURATION
+---------------------------------
+src/api/axios.js is the shared HTTP transport configuration. It gets its base URL from import.meta.env.VITE_API_BASE_URL and configures common request headers and timeout. It contains no server implementation and no endpoint-specific business logic.
+
+src/services/ contains frontend service modules organized by feature. The current services still return demo/mock results and do not call Axios, so this prototype continues to work without a backend. When connecting an existing backend, put request methods and endpoint paths in the relevant service module and import apiClient from src/api/axios.js. Keep endpoint paths in code and the server base URL in .env. Do not add Express, database, controller, or server-route files to this frontend.
+
+.env is the local Vite environment file at the project root. VITE_ variables are compiled into browser code, so only non-secret values such as an API base URL belong here. Never put passwords, private keys, or other secrets in a VITE_ variable.
+
+.env.example is the shareable template with placeholder values only. Copy it to .env on a new machine and change the local base URL if needed. .env is ignored by Git; .env.example remains shareable.
+
+FOLDER RESPONSIBILITIES AND CODE PLACEMENT
+------------------------------------------
+components/ contains reusable visual/function components that are shared by multiple pages. Forms and small UI elements belong here. Put page-specific compositions in pages/.
+
+pages/ contains route-level screens. Keep each route's page-specific data flow and composition here; extract a component into components/ only when it is reusable or makes a page meaningfully clearer.
+
+layouts/ contains shared page shells that wrap groups of routes, such as headers/footers or workspace navigation. Layouts should not own unrelated page-specific content.
+
+routes/ contains URL-to-page mapping, route guards, lazy loading, and route-level metadata. config/routes.js is the separate source for reusable route constants and nav menu data.
+
+config/ stores stable application configuration and official conference values/placeholders. data/ stores static page copy and mock/demo records. Keep API responses out of static config once real backend calls are connected.
+
+api/ contains shared HTTP client setup only. Feature endpoint methods belong in services/ (or feature service modules if the app later grows). components and pages should call services rather than constructing Axios clients themselves.
+
+hooks/ and utils/ are not present because this codebase currently has no standalone shared custom hooks or utility modules. Add them only when reusable hooks/helpers are actually needed; do not create empty architecture folders preemptively.
+
+styles/ contains global and application styling. public/ holds assets addressed by stable URL paths (for example /logo-bsa.png); keeping these in public preserves current asset URLs. There is no src/assets folder because current image/icon files are served directly from public/.
+
+PROJECT CONFIGURATION FILES
+---------------------------
+package.json declares the React/Vite/Axios and UI dependencies and the npm scripts. package-lock.json locks exact dependency resolutions. index.html is Vite's page shell containing #root and the src/main.jsx module entry.
+
+vite.config.js enables the Vite React and Tailwind plugins. .oxlintrc.json configures Oxlint. .vscode/tasks.json adds a convenient VS Code task. .gitignore excludes local environment files and generated/editor files.
+
+RUNNING THE FRONTEND
+--------------------
+From the project root:
+  npm.cmd install
+  npm.cmd run dev
+
+For a production build:
+  npm.cmd run build
+
+To run the configured linter:
+  npm.cmd run lint
+
+REVERSING THIS ORGANIZATION
+---------------------------
+A Git repository was not present in the project directory, so no branch could be created. A ZIP backup was made before changes: pre-organization-backup-20261203-151823.zip.
+
+To restore the original source safely, extract the ZIP into a separate temporary folder first. Then rename the current src folder (for example to src-after-organization), copy the archived src folder into the project root, and restore the archived README.md, .gitignore, and other root files as needed. The archive predates the newly created .env; preserve or remove that local file intentionally. Do not overwrite a later/custom .env value. The backup contains no node_modules or dist output; those can be recreated with npm install and npm.cmd run build.

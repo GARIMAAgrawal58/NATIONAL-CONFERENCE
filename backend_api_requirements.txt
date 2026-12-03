@@ -1,0 +1,170 @@
+NATIONAL CONFERENCE — BACKEND API REQUIREMENTS
+============================================================
+
+Purpose
+-------
+This document lists the API endpoints the frontend will need. It is an API contract checklist only. This project remains frontend-only; do not add server, database, controller, or backend route implementation here.
+
+Base URL
+--------
+The frontend base URL is configured in the project-root .env file:
+
+  VITE_API_BASE_URL=http://localhost:5000/api
+
+The paths below are written with the /api prefix for backend implementation clarity. When calling through src/api/axios.js, configure the base URL with /api and use only the path after /api in the frontend service (for example, GET /conference).
+
+Authentication and authorization
+--------------------------------
+- Public endpoints need no sign-in unless otherwise stated.
+- User, author, and reviewer endpoints require a signed-in account.
+- Admin endpoints require an organizer/admin role.
+- The backend must enforce permissions for every protected endpoint; hiding frontend links is not access control.
+- Prefer an HTTP-only secure session cookie. If bearer tokens are used instead, the backend/frontend contract must define token issue, expiry, refresh, and logout behavior.
+
+
+1. HOME AND PUBLIC CONFERENCE CONTENT
+=====================================
+These endpoints supply the homepage and public information pages. Public GET endpoints should return only published/approved content.
+
+Conference information and dates
+- GET    /api/conference                  Conference title, theme, host, location, official dates and current status.
+- GET    /api/dates                       Submission, notification, registration and conference milestones.
+- GET    /api/events                      Upcoming public event listings (recommended for the existing Events page).
+
+Public content
+- GET    /api/announcements               Published announcements; support pagination/filtering if needed.
+- GET    /api/tracks                      Approved research tracks.
+- GET    /api/speakers                    Published speaker profiles.
+- GET    /api/committee                   Published committee members.
+- GET    /api/schedule                    Published sessions, dates, rooms and speakers.
+- GET    /api/venue                       Venue name, address, directions and accessibility information.
+- GET    /api/publications                Proceedings and publication information.
+- GET    /api/downloads                   Publicly available files and templates.
+
+Contact
+- POST   /api/contact                     Submit a contact/enquiry form.
+
+
+2. AUTHENTICATION AND GENERAL USER ACCOUNT
+==========================================
+- POST   /api/auth/register               Create an author/user account.
+- POST   /api/auth/login                  Authenticate and start a session or issue the agreed token.
+- POST   /api/auth/logout                 End the active session.
+- POST   /api/auth/forgot-password        Request a password reset email.
+- POST   /api/auth/reset-password         Set a new password using a valid reset token.
+- GET    /api/auth/me                     Return the current account and its role/permissions.
+- PATCH  /api/account/profile             Update the signed-in user's name, institution and contact details.
+- PATCH  /api/account/password            Change the signed-in user's password.
+
+
+3. AUTHOR WORKSPACE
+===================
+Paper submissions
+- POST   /api/papers                      Create a paper record/draft and return its ID.
+- GET    /api/papers                      List papers belonging to the signed-in author; support pagination and status filters.
+- GET    /api/papers/{paperId}            Get one authorized paper and its current status.
+- PATCH  /api/papers/{paperId}            Update an editable draft or a paper returned for revision.
+- POST   /api/papers/{paperId}/files      Upload/attach a manuscript or revised manuscript file.
+- POST   /api/papers/{paperId}/submit     Submit a draft or revision into the review process.
+- GET    /api/papers/{paperId}/reviews    Return review feedback the author is allowed to see.
+- POST   /api/papers/{paperId}/withdraw  Request withdrawal of the author's paper.
+
+Registration
+- GET    /api/registration-options        Return current attendee categories, fees and availability.
+- POST   /api/registrations               Create a conference registration.
+- GET    /api/registrations/me             Get the signed-in user's registration.
+- PATCH  /api/registrations/me             Update permitted registration details.
+- POST   /api/registrations/{id}/cancel   Request registration cancellation.
+
+Payments and receipts
+- POST   /api/payments/checkout           Create a payment-provider checkout/order for an eligible registration.
+- GET    /api/payments/me                 List the signed-in user's payment records.
+- GET    /api/payments/{paymentId}        Get a payment status/details record.
+- GET    /api/payments/{paymentId}/receipt Download/stream the receipt or invoice after successful payment.
+
+Profile
+- GET    /api/auth/me                     Load the current account/profile (shared auth endpoint).
+- PATCH  /api/account/profile             Save profile changes.
+- PATCH  /api/account/password            Change password.
+
+
+4. REVIEWER WORKSPACE
+=====================
+The frontend currently has an organizer reviewer-management page but no dedicated reviewer page. These reviewer queue endpoints are recommended additions to make the reviewer role usable; confirm the exact route naming with the backend team.
+
+- GET    /api/reviewer/papers             List papers assigned to the signed-in reviewer; support pagination and review state filters. (Recommended addition.)
+- GET    /api/papers/{paperId}            Read a paper only when it is assigned to this reviewer or otherwise authorized.
+- POST   /api/reviews                     Submit a review for an assigned paper. The backend must derive reviewer identity from the authenticated session.
+
+If reviewers may edit a review before final submission, add an explicitly agreed draft/update endpoint. Do not let a reviewer submit reviews for unassigned papers.
+
+
+5. ADMIN / ORGANIZER WORKSPACE
+==============================
+Dashboard, accounts and audit
+- GET    /api/admin/dashboard             Dashboard totals and recent activity.
+- GET    /api/admin/users                 Search/list users and participants; support pagination and filters.
+- PATCH  /api/admin/users/{userId}/role  Change a user's role/permissions.
+- GET    /api/admin/audit-log             View administrative change history.
+
+Registrations
+- GET    /api/admin/registrations         Search/list all registrations.
+- POST   /api/admin/registrations/{id}/check-in  Record attendee check-in.
+
+Paper review administration
+- GET    /api/admin/papers                Search/filter all submissions.
+- POST   /api/admin/papers/{paperId}/assign-reviewers  Assign reviewers; request body should include reviewer IDs.
+- PATCH  /api/admin/papers/{paperId}/status  Set accepted, rejected, revision-requested, or other agreed status.
+- POST   /api/reviews                     Store a review submitted by a reviewer/admin-authorized reviewer.
+- GET    /api/admin/reviewers             List/manage reviewer accounts. (Recommended to support the existing reviewer-management screen.)
+
+Payments
+- POST   /api/admin/payments/{paymentId}/refund  Initiate an authorized refund.
+
+Conference settings
+- GET    /api/admin/conference            Read editable conference settings.
+- PATCH  /api/admin/conference            Update conference details, dates and settings.
+
+Content management (each collection needs list, create, update and delete operations)
+- GET/POST/PATCH/DELETE /api/admin/announcements
+- GET/POST/PATCH/DELETE /api/admin/tracks
+- GET/POST/PATCH/DELETE /api/admin/speakers
+- GET/POST/PATCH/DELETE /api/admin/committee
+- GET/POST/PATCH/DELETE /api/admin/schedule
+
+For item updates/deletes, use the collection item path, for example:
+- PATCH  /api/admin/announcements/{announcementId}
+- DELETE /api/admin/announcements/{announcementId}
+
+
+6. FILES AND UPLOADS
+====================
+- POST   /api/uploads                    Upload a file or initiate a secure/signed upload.
+- GET    /api/files/{fileId}             Download a file only when the current user is authorized.
+- DELETE /api/files/{fileId}             Delete an owned file or an admin-managed file when authorized.
+- POST   /api/papers/{paperId}/files     Attach manuscript/revision file to a paper (also listed under Author Workspace).
+
+Enforce file type, file size, ownership, and authorization on the backend. For large files, the upload endpoint may return a short-lived signed upload URL instead of accepting file bytes directly.
+
+
+7. PAYMENT PROVIDER WEBHOOK (SERVER-TO-SERVER)
+=============================================
+- POST   /api/payments/webhook            Receive verified payment-provider status events.
+
+This webhook is called by the payment provider to the backend, not by the browser frontend. Verify the provider signature and make updates idempotently. The frontend must not mark a payment successful based only on a browser redirect or client response.
+
+
+8. COMMON API BEHAVIOR
+======================
+- Use JSON request/response bodies for normal operations; use multipart/form-data or signed uploads for files.
+- Use consistent error responses, for example { "message": "Readable error" } plus appropriate HTTP status codes.
+- Return 401 for unauthenticated requests and 403 for authenticated users without permission.
+- Paginated list responses should use a consistent shape, such as { "items": [], "page": 1, "pageSize": 20, "total": 0 }.
+- Use stable IDs and agreed status values. Suggested paper states: draft, submitted, under_review, revision_requested, accepted, rejected, withdrawn.
+- Validate all fields and enforce deadlines, roles, ownership and transitions on the backend.
+- Do not include secrets in VITE_ environment variables. The frontend API base URL is public configuration, not a secret.
+
+
+IMPLEMENTATION NOTE
+===================
+The current frontend has a shared Axios configuration in src/api/axios.js and mock/demo service modules in src/services/. When the backend is ready, implement these endpoints in the backend project and replace the corresponding mock service behavior with Axios requests. This document does not add or imply backend code in this repository.
