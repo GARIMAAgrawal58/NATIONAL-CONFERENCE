@@ -63,6 +63,7 @@ PROJECT ROOT
 |-- package.json                    Dependencies and scripts (dev, build, lint, preview).
 |-- package-lock.json               Exact npm dependency versions.
 |-- vite.config.js                  Vite, React, and Tailwind plugin configuration.
+|-- vercel.json                     Vercel SPA rewrite so direct visits to client-side routes load index.html.
 |-- README.md                       Project overview, routes, setup, and prototype boundaries.
 |-- MASTER_WEBSITE_PROMPT.txt       Original project brief/reference requirements.
 |-- folder_structure_guide.txt      This project-specific structure guide.
