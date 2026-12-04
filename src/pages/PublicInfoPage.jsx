@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowDownToLine, ArrowRight, MapPin, Mic2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageIntro from '../components/ui/PageIntro'
@@ -22,12 +22,49 @@ function ScheduleDemo() {
   return <div className="schedule-demo"><div className="schedule-demo-head"><div><span className="nc-eyebrow">Program interface</span><h2>Session timeline</h2></div><StatusBadge tone="sample">DEMONSTRATION DATA</StatusBadge></div><div className="day-tabs" role="tablist" aria-label="Schedule day">{['Day 01','Day 02'].map((label,i)=><button key={label} role="tab" aria-selected={day===i+1} className={day===i+1?'active':''} onClick={()=>setDay(i+1)}>{label}<small>To Be Announced</small></button>)}</div><div className="timeline">{(day===1?previewItems.schedule:[['Poster presentations','Timing to be announced'],['Panel discussion','Timing to be announced'],['Closing session','Timing to be announced']]).map(([name,time],i)=><article key={name}><span className="timeline-time">{time}</span><span className="timeline-dot"/><div><small>SESSION 0{i+1} · {i===0?'PLENARY':'TECHNICAL'}</small><h3>{name}</h3><p><MapPin size={13}/> Venue to be announced <span>·</span> Speaker to be announced</p></div></article>)}</div><p className="nc-disclosure"><span/>Illustrative sessions only. This schedule is not official.</p></div>
 }
 
+function LiveAnnouncements() {
+  const [announcements, setAnnouncements] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function load() {
+      try {
+        const response = await fetch('/api/public/announcements', {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        })
+        if (!response.ok) throw new Error('Announcements request failed')
+        const { data } = await response.json()
+        if (!Array.isArray(data)) throw new Error('Invalid announcements response')
+        if (!controller.signal.aborted) setAnnouncements(data)
+      } catch {
+        if (!controller.signal.aborted) setFailed(true)
+      }
+    }
+
+    load()
+    return () => controller.abort()
+  }, [])
+
+  if (failed) return <p role="alert">Announcements are temporarily unavailable.</p>
+  if (announcements === null) return <p role="status">Loading announcements…</p>
+  if (!announcements.length) return <p>No announcements have been published yet.</p>
+
+  return <div className="announcement-list">
+    {announcements.map(({ id, title, description }) => <article key={id}>
+      <h2>{title}</h2>
+      <p>{description}</p>
+    </article>)}
+  </div>
+}
+
 export default function PublicInfoPage({ pageKey }) {
   const page = publicPageContent[pageKey]
   if (!page) return null
   const crumb = pageKey === 'papers' ? 'Call for Papers' : page.title
   return <div className="content-page"><PageIntro eyebrow={page.eyebrow} title={page.title} lead={page.lead} crumbs={[crumb]} />
-    {pageKey === 'schedule' ? <ScheduleDemo/> : <div className="info-content">{page.sections.map((section)=><Section key={section.title} section={section}/>)}</div>}
+    {pageKey === 'schedule' ? <ScheduleDemo/> : <div className="info-content">{pageKey === 'announcements' ? <LiveAnnouncements/> : page.sections.map((section)=><Section key={section.title} section={section}/>)}</div>}
     {pageKey === 'papers' && <div className="content-cta"><div><span className="nc-eyebrow">Prepare to contribute</span><h2>Submission dates · To Be Announced</h2><p>Use the demonstration portal to preview the author workflow. No paper is sent to a server.</p></div><div className="content-cta-actions"><Link className="nc-button nc-button-navy" to="/submit-paper">Open paper submission <ArrowRight size={15}/></Link><Link className="nc-inline-link" to="/downloads">Paper template <ArrowRight size={14}/></Link></div></div>}
     {pageKey === 'tracks' && <div className="content-cta"><div><span className="nc-eyebrow">Author resources</span><h2>Paper formatting details are pending.</h2><p>Official templates and guidelines will be made available in the resource library.</p></div><Link className="nc-button nc-button-navy" to="/downloads">Browse downloads <ArrowRight size={15}/></Link></div>}
   </div>
